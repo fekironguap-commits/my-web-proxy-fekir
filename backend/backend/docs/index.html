@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY WEB PROXY</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101322;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;
+ text-align:center;
+ background:#191f35;
+ font-size:25px;
+ font-weight:bold;
+}
+main{
+ max-width:1100px;
+ margin:35px auto;
+ padding:15px;
+}
+.search{
+ display:flex;
+ gap:10px;
+}
+input{
+ flex:1;
+ min-width:0;
+ padding:16px;
+ background:#202941;
+ color:white;
+ border:1px solid #394663;
+ border-radius:10px;
+ font-size:16px;
+}
+button{
+ background:#6857ff;
+ color:white;
+ border:0;
+ padding:15px 24px;
+ border-radius:10px;
+ cursor:pointer;
+}
+iframe{
+ width:100%;
+ height:70vh;
+ margin-top:20px;
+ background:white;
+ border:1px solid #394663;
+ border-radius:12px;
+}
+#status{color:#aab4cb;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>🌐 MY WEB PROXY</header>
+
+<main>
+<h2>Explora la web</h2>
+<p>Introduce una dirección autorizada:</p>
+
+<div class="search">
+<input id="url" placeholder="https://example.com">
+<button onclick="openPage()">IR</button>
+</div>
+
+<p id="status">Esperando dirección...</p>
+
+<iframe
+ id="viewer"
+ title="Vista de página"
+ sandbox="allow-same-origin">
+</iframe>
+</main>
+
+<script>
+const API="https://TU-SERVIDOR.onrender.com";
+
+async function openPage(){
+ const input=document.getElementById("url");
+ const status=document.getElementById("status");
+ const viewer=document.getElementById("viewer");
+
+ try{
+  let url=input.value.trim();
+
+  if(!/^https?:\/\//i.test(url)){
+   url="https://"+url;
+  }
+
+  const parsed=new URL(url);
+
+  if(parsed.protocol!=="https:"){
+   throw Error("Solo se permite HTTPS");
+  }
+
+  status.textContent="Conectando...";
+
+  const response=await fetch(
+   API+"/proxy?url="+encodeURIComponent(parsed.href)
+  );
+
+  if(!response.ok){
+   throw Error(await response.text());
+  }
+
+  viewer.srcdoc=await response.text();
+  status.textContent="Página recibida correctamente.";
+
+ }catch(e){
+  status.textContent="Error: "+e.message;
+ }
+}
+
+document.getElementById("url")
+.addEventListener("keydown",e=>{
+ if(e.key==="Enter")openPage();
+});
+</script>
+
+</body>
+</html>
